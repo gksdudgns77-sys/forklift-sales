@@ -1,0 +1,32 @@
+# 앱을 인터넷 주소에 올린다. web 폴더만 공개한다.
+name: 앱 주소에 올리기
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', 'tools/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 아이콘과 엑셀 부품 준비
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -q pillow
+          .venv/bin/python tools/prepare.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: d
+        uses: actions/deploy-pages@v4
