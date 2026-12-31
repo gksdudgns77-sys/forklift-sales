@@ -1,0 +1,35 @@
+# 시험용 APK 만들기. Actions 화면에서 직접 눌러야만 실행된다(자동 실행 없음).
+name: APK 만들기
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: 아이콘과 엑셀 부품 준비
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -q pillow
+          .venv/bin/python tools/prepare.py
+      - name: 안드로이드 앱 틀 만들기
+        working-directory: android-app
+        run: |
+          npm install
+          npx cap add android
+      - name: 시험용 APK
+        working-directory: android-app/android
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forklift-debug-apk
+          path: android-app/android/app/build/outputs/apk/debug/app-debug.apk
