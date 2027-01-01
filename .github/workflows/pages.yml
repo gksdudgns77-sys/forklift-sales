@@ -24,6 +24,7 @@ jobs:
           python3 -m venv .venv
           .venv/bin/pip install -q pillow
           .venv/bin/python tools/prepare.py
+          if [ -f web/go.zip ]; then unzip -q -o web/go.zip -d web && rm web/go.zip; fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
